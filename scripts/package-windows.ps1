@@ -28,20 +28,32 @@ try {
 using System;
 using System.Runtime.InteropServices;
 public static class SingularityIconCheck {
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-    static extern uint ExtractIconEx(string file, int index, out IntPtr large, out IntPtr small, uint count);
+    const uint LOAD_LIBRARY_AS_DATAFILE = 0x2, LOAD_LIBRARY_AS_IMAGE_RESOURCE = 0x20;
+    const uint IMAGE_ICON = 1;
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, ExactSpelling = true)]
+    static extern IntPtr LoadLibraryExW(string file, IntPtr reserved, uint flags);
+    [DllImport("kernel32.dll")]
+    static extern bool FreeLibrary(IntPtr module);
+    [DllImport("user32.dll", SetLastError = true, ExactSpelling = true)]
+    static extern IntPtr LoadImageW(IntPtr module, IntPtr name, uint type, int cx, int cy, uint flags);
     [DllImport("user32.dll")]
     static extern bool DestroyIcon(IntPtr icon);
 
     public static void Verify(string file) {
-        IntPtr large, small;
-        uint count = ExtractIconEx(file, -1, out large, out small, 1);
+        // Map resources only. Load the same numeric icon ID as GPUI.
+        IntPtr module = LoadLibraryExW(file, IntPtr.Zero, LOAD_LIBRARY_AS_DATAFILE | LOAD_LIBRARY_AS_IMAGE_RESOURCE);
+        if (module == IntPtr.Zero)
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "Cannot map " + file);
         try {
-            if (count == 0 || count == uint.MaxValue || large == IntPtr.Zero || small == IntPtr.Zero)
-                throw new Exception("Cannot load large and small icons from resource ID 1.");
+            foreach (int size in new[] { 16, 32 }) {
+                IntPtr icon = LoadImageW(module, new IntPtr(1), IMAGE_ICON, size, size, 0);
+                if (icon == IntPtr.Zero)
+                    throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(),
+                        "Cannot load icon resource 1 at " + size + "px");
+                DestroyIcon(icon);
+            }
         } finally {
-            if (large != IntPtr.Zero) DestroyIcon(large);
-            if (small != IntPtr.Zero) DestroyIcon(small);
+            FreeLibrary(module);
         }
     }
 }
