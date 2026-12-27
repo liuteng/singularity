@@ -1,0 +1,23 @@
+[Unit]
+Description=Singularity authenticated device directory
+Wants=network-online.target
+After=network-online.target
+[Service]
+User=singularity
+Group=singularity
+Environment=SG_DIR=/var/lib/singularity
+Environment=SG_BIND=0.0.0.0:4242
+EnvironmentFile=-/etc/singularity/station.env
+StateDirectory=singularity
+StateDirectoryMode=0700
+ExecStart=/usr/local/bin/singularity-station station
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+[Install]
+WantedBy=multi-user.target

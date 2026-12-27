@@ -1,0 +1,51 @@
+<aside><header><img width="42" src="/logo.png" alt=""><strong>Singularity<small>CONSOLE</small></strong></header>
+<nav hx-boost="true" hx-target="#panel" hx-push-url="true">
+<a href="/" {% if section=="home" %}class="on"{% endif %}><i>◫</i>数据概览</a>
+<a href="/?section=members" {% if section=="members" %}class="on"{% endif %}><i>▣</i>设备管理</a>
+<a href="/?section=codes" {% if section=="codes" %}class="on"{% endif %}><i>◇</i>邀请码</a>
+<a href="/?section=pending" {% if section=="pending" %}class="on"{% endif %}><i>◷</i>加入审核<b>{{ pending.len() }}</b></a></nav>
+<footer><small>STATION · V{{ version }}</small><code>{{ station }}</code><form action="/logout" method="post"><button class="ghost">退出登录</button></form></footer></aside>
+<main><div class="bar"><h1>{% if section=="home" %}数据概览{% else if section=="codes" %}邀请码管理{% else if section=="pending" %}加入审核{% else %}设备管理{% endif %}</h1><button class="ghost" hx-get="/?section={{ section }}" hx-target="#panel">↻ 刷新</button></div>
+{% if !message.is_empty() %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+{% if section=="home" %}
+<section class="hero"><small>●　目录服务运行中</small><h2>{{ station }}</h2><span>在线心跳每 2 秒更新，超过 9 秒未响应的设备显示为离线。</span><a class="cta" href="/?section=codes">＋ 签发邀请码</a></section>
+<section class="metrics"><a href="/?section=members">注册设备<strong>{{ members.len() }}<em> / 64</em></strong></a><a href="/?section=members">当前在线<strong>{{ online }}</strong></a><a href="/?section=codes">可用邀请码<strong>{{ active }}</strong></a><a href="/?section=pending">待审核<strong>{{ pending.len() }}</strong></a></section>
+<section class="box policy">
+<div><h2>加入需要邀请码</h2>
+{% if require_invite %}<p>新设备需使用有效邀请码。可在签发时要求人工审核。</p>
+{% else %}<p class="warning">任何知道站点地址的人都可直接加入并查看在线设备。访问模型仍需授权。</p>{% endif %}
+{% if !entry.is_empty() %}<div class="station-entry"><code>{{ entry }}</code><button type="button" class="ghost" data-copy="{{ entry }}">复制站点地址</button></div>{% endif %}</div>
+<form method="post" action="/" hx-post="/" hx-target="#panel" hx-sync="#panel:replace" hx-disabled-elt="find button"
+{% if require_invite %}hx-confirm="关闭后，任何知道站点地址的设备均可自行加入，无需邀请码或审核，并能看到在线设备。确认关闭？"{% endif %}>
+<input type="hidden" name="op" value="invitation-policy">
+<input type="hidden" name="require_invite" value="{% if require_invite %}off{% else %}on{% endif %}">
+<button class="policy-switch" role="switch" type="submit" aria-label="加入需要邀请码" aria-checked="{{ require_invite }}"><span>{% if require_invite %}已开启{% else %}已关闭{% endif %}</span><span class="track" aria-hidden="true"></span></button></form>
+</section>
+{% endif %}
+{% if section=="home" || section=="members" %}
+<div hx-get="/?section={{ section }}" hx-trigger="every 10s" hx-target="#panel" hx-sync="#panel:drop"></div>
+<h2>站内设备</h2><section class="box table">
+<table><thead><tr><th>设备名称</th><th>设备公钥</th><th>状态</th><th>管理</th></tr></thead><tbody>
+{% for m in members %}<tr><td>{{ m.name }}</td><td><details><summary>{{ m.id|truncate(14) }}</summary><code>{{ m.id }}</code></details></td><td>{% if m.online %}<span class="badge">在线</span>{% else %}离线{% endif %}</td><td>{% if m.legacy %}静态成员{% else %}<form method="post" hx-post="/" hx-target="#panel" hx-confirm="移除 {{ m.name }} 后，该设备将失去站内访问资格。确认移除？"><input type="hidden" name="section" value="{{ section }}"><input type="hidden" name="id" value="{{ m.id }}"><button name="op" value="remove" class="danger">移除</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table>
+{% if members.is_empty() %}<p class="empty">暂无设备，签发邀请码后即可加入。</p>{% endif %}</section>
+{% endif %}
+{% if section=="codes" %}
+<section class="box create"><h2>签发邀请码</h2>
+<form method="post" hx-post="/" hx-target="#panel" hx-disabled-elt="find button">
+<input type="hidden" name="section" value="codes"><input type="hidden" name="op" value="issue">
+<label>备注<input name="remark" maxlength="48" placeholder="用途或接收人"></label>
+<label>有效期（分钟）<input type="number" name="minutes" value="60" min="1" max="43200" required></label>
+<label>每码次数<input type="number" name="uses" value="1" min="1" max="64" required></label>
+<label>生成数量<input type="number" name="count" value="1" min="1" max="20" required></label>
+<label class="check"><input type="checkbox" name="review"> 需要人工审核</label><button>＋ 签发</button></form></section>
+<h2>当前邀请码</h2><p>邀请码明文显示。用完、到期或撤销后从列表移除，待审核的申请保留至处理完成或到期。</p>
+<section class="box table"><table><thead><tr><th>邀请码 / 备注</th><th>剩余次数</th><th>剩余时间</th><th>审批</th><th>操作</th></tr></thead><tbody>
+{% for t in codes %}<tr><td><code>{{ t.plain }}</code><p>{{ t.remark }}</p></td><td>{{ t.remaining }} / {{ t.total }}</td><td>{{ t.minutes }} 分钟</td><td>{% if t.review %}人工{% else %}自动{% endif %}</td><td><form method="post" hx-post="/" hx-target="#panel" hx-confirm="确认撤销此码和关联的待审申请？已登记设备不受影响。"><input type="hidden" name="section" value="codes"><input type="hidden" name="id" value="{{ t.key }}"><button type="button" class="ghost" data-copy="{{ t.plain }}">复制</button><button class="danger" name="op" value="revoke">撤销</button></form></td></tr>{% endfor %}</tbody></table>
+{% if codes.is_empty() %}<p class="empty">暂无可查看的邀请码</p>{% endif %}</section>
+{% endif %}
+{% if section=="pending" %}
+<p>批准后，申请人需在有效期内用原码再次加入。拒绝申请不返还次数。</p>
+{% for a in pending %}<section class="box create"><h2>{{ a.label }}</h2><code>{{ a.id }}</code><form method="post" hx-post="/" hx-target="#panel" hx-confirm="确定处理这台设备的申请？"><input type="hidden" name="section" value="pending"><input type="hidden" name="id" value="{{ a.id }}"><input type="hidden" name="key" value="{{ a.key }}"><button name="op" value="approve">批准加入</button><button name="op" value="reject" class="danger">拒绝申请</button></form></section>{% endfor %}
+{% if pending.is_empty() %}<section class="box empty">暂无待审核申请</section>{% endif %}
+{% endif %}
+</main>

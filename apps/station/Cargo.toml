@@ -1,0 +1,22 @@
+[package]
+name = "singularity-station"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+blake3.workspace = true
+iroh.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+singularity-gateway.workspace = true
+singularity-p2p.workspace = true
+singularity-platform.workspace = true
+argon2 = "0.5"
+askama = "0.14"
+rusqlite = { version = "0.37", features = ["bundled"] }

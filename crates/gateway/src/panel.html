@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Singularity · 节点选择</title><style>
+body{background:#f4f6fb;color:#202942;font:14px/1.65 -apple-system,BlinkMacSystemFont,sans-serif;margin:6vh auto;padding:16px;max-width:780px}h1{font-size:25px}main,form{background:white;border:1px solid #dfe3ef;padding:20px;border-radius:14px}input,button{font:inherit;border:1px solid #ddd;padding:7px 12px;border-radius:8px}button{cursor:pointer;border-color:#485bea;background:#485bea;color:white}input{width:60%}button:disabled{background:#eff2fc;color:#425179;border-color:transparent;cursor:default}section{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf0f5;padding:14px 0}small{display:block;color:#76839b}header{background:linear-gradient(120deg,#172448,#394991);color:white;padding:20px 24px;border-radius:14px;margin:14px 0}b{font-size:16px}code{overflow-wrap:anywhere}#msg{color:#99451e}</style>
+<h1>Singularity　/　中转站</h1><form id="login"><label>本机管理令牌　<input type="password" autocomplete="off" required id="secret"></label> <button>查看设备</button><small>使用 SG_DIR 下的 admin 文件内容，仅在本机内存中使用。</small></form>
+<p id="msg" role="status"></p><div hidden id="app"><header>当前目标　<b id="target"></b><br>OpenAI 和 Claude 共用此目标。切换后仅新请求受影响。</header><main><b id="count"></b><div id="rows"></div></main>
+<p>OpenAI　<code id="o"></code><br>Claude　<code id="c"></code></p><small>若目标离线，请手动切换。新节点可能看到客户端随请求提交的完整对话及代码。客户端使用 token 文件中的本机密钥。</small></div>
+<script>
+const $=s=>document.getElementById(s)
+let token='',timer
+$('o').textContent=location.origin+'/openai/v1';$('c').textContent=location.origin+'/claude'
+async function refresh(target){
+ clearTimeout(timer)
+ try{
+ const res=await fetch('/_station',{method:target?'POST':'GET',headers:{Authorization:'Bearer '+token},body:target})
+ if(!res.ok)throw Error(res.status===401?'管理令牌无效':'节点离线或未授权，未切换')
+ const info=await res.json()
+ $('msg').textContent='';$('app').hidden=false;$('login').hidden=true
+ const nodes=info.nodes.filter(p=>p.id!==info.me)
+ nodes.unshift({id:'local',name:'我的 Mac',access:true})
+ $('target').textContent=nodes.find(p=>p.id===info.target)?.name||'目标离线'
+ $('target').textContent+=' · '+({local:'本机',direct:'P2P 直连',relay:'中继转发',connecting:'连接中',idle:'未连接'}[info.path]||'')
+ $('count').textContent=info.nodes.length?'在线设备 · '+info.nodes.length+'（含本机）':'中转站未连接'
+ $('rows').replaceChildren()
+ for(const node of nodes){
+ const row=document.createElement('section'),label=document.createElement('div'),sub=document.createElement('small'),btn=document.createElement('button')
+ label.textContent=node.name;sub.textContent=node.id==='local'?'本机 Codex':node.id.slice(0,12)+'…';label.append(sub)
+ btn.textContent=!node.access?'未开放':node.id===info.target?'当前目标':'切换到此节点';btn.disabled=!node.access||node.id===info.target
+ btn.onclick=()=>{if(confirm('切换至 '+node.name+'？新请求的历史和代码可能一并发给该节点。'))refresh(node.id)}
+ row.append(label,btn);$('rows').append(row)
+ }
+ }catch(err){$('msg').textContent=err.message}
+ if(!$('app').hidden)timer=setTimeout(()=>refresh(),3000)
+}
+$('login').onsubmit=ev=>{ev.preventDefault();token=$('secret').value.trim();$('secret').value='';refresh()}
+</script></html>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIconFile</key><string>Singularity.icns</string>
+<key>CFBundleExecutable</key><string>Singularity</string>
+<key>CFBundleName</key><string>Singularity</string>
+<key>CFBundleIdentifier</key><string>dev.singularity.desktop</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>16</string>
+<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSLocalNetworkUsageDescription</key><string>允许同一局域网设备访问你选择的模型，并与已授权的站内设备直连。</string>
+</dict></plist>

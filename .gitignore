@@ -1,0 +1,54 @@
+# Build output and local tooling
+# Cargo output directories and the node selection file share this name.
+target
+.DS_Store
+__pycache__/
+*.py[cod]
+*.log
+*.sock
+Singularity*.app/
+Singularity-v*.zip
+Singularity-v*.zip.sha256
+SHA256SUMS*.txt
+
+# Private deployment overrides and operator shortcuts
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+station.env
+relay.toml
+Console-Admin.txt
+Singularity-station.json
+/scripts/Singularity-Console.command
+
+# Station and desktop runtime state
+identity
+.identity.*
+allow
+token
+admin
+members
+station.id
+station.sqlite3*
+enrollment.json
+settings.json
+join-target.json
+station-pins.json
+station-pending.json
+model-mappings.json
+online.json
+leave.pending
+desktop.lock
+lan
+.allow.*
+.online.json.*
+.settings.json.*
+.join-target.json.*
+.station-pins.json.*
+.station-pending.json.*
+.model-mappings.json.*
+.target.*
+.lan.*
+.leave.pending.*

@@ -1,0 +1,8 @@
+{% include "head.html" %}
+<body class="entry"><form class="login box" method="post" action="/login">
+<img src="/logo.png" width="60" alt=""><h1>Singularity Console</h1>
+<p>登录中转站管理后台</p>
+<label>管理员账号<input name="username" autocomplete="username" maxlength="48" autofocus required placeholder="请输入账号"></label>
+<label>密码<input name="password" type="password" autocomplete="current-password" maxlength="256" required placeholder="请输入密码"></label>
+{% if error %}<p role="alert">账号或密码错误，请重新输入。</p>{% endif %}
+<button>登录</button></form></body></html>

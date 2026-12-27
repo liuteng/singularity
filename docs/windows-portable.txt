@@ -1,0 +1,30 @@
+Singularity | Windows 11 x64 | 开发预览 / Developer preview
+
+中文
+完整解压 ZIP 后，在普通用户权限下双击 Singularity.exe。无需运行安装程序。
+首次启动默认只允许本机访问。设置保存在 %LOCALAPPDATA%\Singularity，设备身份使用 Windows 凭据管理器。
+本机提供推理时请登录 Codex 桌面版或独立 CLI。可在「我的 Codex → 启动诊断」检查内置 CLI 和账户状态。仅调用远端时无需安装 Codex。
+端口默认为 8787。请勿将网关映射到公网，切换设备时建议新建会话。
+桌面网关免密。客户端要求密钥时请用 local 占位。请勿输入真实 API 密钥。
+推理和令牌计数请求都要填写 model。请从当前节点对应的模型列表选择具体 ID，切换节点后刷新列表。
+加入中转站默认需要邀请码。在「中转站 → 同站设备」分别查看「对方访问本机」和「本机访问对方」，按需授权或切换设备。
+若返回 503 Selected node offline，请核对提供端当前设备 ID，确认设备在线后选择对应记录。
+如需测试，在解压目录的 PowerShell 中执行下方可选命令，默认使用模拟推理。
+
+English
+Extract the entire ZIP and run Singularity.exe as a standard user. No installer is required.
+LAN access is off by default. Settings live in %LOCALAPPDATA%\Singularity.
+Device identity is stored in Windows Credential Manager. For local inference, sign in to
+Codex Desktop or the standalone CLI. Remote-only devices can skip Codex installation.
+Do not expose the HTTP port to the internet. Start a new chat after switching providers.
+
+Use local as a placeholder if your client requires a key. Keep real API keys out of the gateway.
+Set model to a concrete ID from the provider’s model list for inference and token counting. Refresh it when switching devices.
+Stations require invitations by default. In Station → Devices, check permissions in each direction before granting access or switching providers.
+If you see 503 Selected node offline, check the provider’s current device ID and select that device again.
+
+OpenAI    http://127.0.0.1:8787/openai/v1
+Claude    http://127.0.0.1:8787/claude
+
+PowerShell · 可选的模拟推理测试 / Optional test with simulated inference
+.\verify-windows.ps1 -Executable .\Singularity.exe

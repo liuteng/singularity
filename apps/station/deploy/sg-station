@@ -1,0 +1,8 @@
+#!/bin/sh
+# Local administrator entry point. Keep registry ownership with the service.
+set -eu
+case "${1:-}" in
+    require-invite|passwd|invite|invites|enrolled|pending|approve|reject|remove|revoke) ;;
+    *) echo 'sg-station require-invite [on|off] | passwd USER | invite [minutes] [uses] [review] | invites | enrolled | pending | approve ID | reject ID | remove ID | revoke DIGEST' >&2; exit 2;;
+esac
+exec /usr/sbin/runuser -u singularity -- /usr/bin/env SG_DIR=/var/lib/singularity /usr/local/bin/singularity-station "$@"

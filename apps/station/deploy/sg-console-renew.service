@@ -1,0 +1,7 @@
+[Unit]
+Description=Renew shared Singularity HTTPS certificate
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/opt/sg-certbot/bin/certbot renew --cert-name sg-console --quiet --deploy-hook "/usr/bin/systemctl reload nginx && ( ! /usr/bin/systemctl is-active --quiet iroh-relay || /usr/bin/systemctl restart iroh-relay )"

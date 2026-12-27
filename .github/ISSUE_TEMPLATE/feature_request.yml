@@ -1,0 +1,27 @@
+name: "功能建议 · Feature request"
+description: "描述使用场景和期望的改进。Suggest a change to a workflow."
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请使用示例数据。敏感问题请参照仓库的 SECURITY.md 私下报告。
+        Use sample data. Follow SECURITY.md for sensitive reports.
+  - type: textarea
+    id: problem
+    attributes:
+      label: "使用场景 · Use case"
+      description: "在哪个平台或客户端，遇到了什么限制？Which client or platform is affected, and what is difficult today?"
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: "期望行为 · Desired behavior"
+      description: "请举例说明如何判断这个功能满足需求。Give an example of a successful outcome."
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "现有做法与取舍 · Alternatives and trade-offs"
+      description: "如涉及额度、数据可见范围或设备授权，请说明预期边界。Mention any quota, privacy or access implications."

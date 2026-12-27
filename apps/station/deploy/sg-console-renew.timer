@@ -1,0 +1,8 @@
+[Unit]
+Description=Check Singularity Console certificate every 12 hours
+[Timer]
+OnCalendar=*-*-* 00,12:00:00
+RandomizedDelaySec=1800
+Persistent=true
+[Install]
+WantedBy=timers.target

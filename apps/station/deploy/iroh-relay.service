@@ -1,0 +1,21 @@
+[Unit]
+Description=Singularity Iroh relay
+Wants=network-online.target
+After=network-online.target
+[Service]
+User=singularity-relay
+Group=singularity-relay
+LoadCredential=fullchain.pem:/etc/letsencrypt/live/sg-console/fullchain.pem
+LoadCredential=privkey.pem:/etc/letsencrypt/live/sg-console/privkey.pem
+ExecStart=/usr/local/bin/iroh-relay --config-path /etc/singularity/relay.toml
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,49 @@
+name: "错误报告 · Bug report"
+description: "报告可复现的启动、模型接入、设备共享或打包问题。Report a reproducible problem."
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请移除邀请码、密钥、站点地址、个人路径和会话内容。涉及安全的问题请参照仓库的 SECURITY.md 私下报告。
+        Remove secrets, addresses, personal paths and chat content. Follow SECURITY.md for private reports.
+  - type: input
+    id: version
+    attributes:
+      label: "版本或提交号 · Version or commit"
+      placeholder: "v0.x.y / commit / ZIP filename"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: "系统、架构和客户端 · OS, architecture and client"
+      placeholder: "macOS 14 arm64, Claude Code / Windows 11 x64 / Ubuntu 26.04"
+    validations:
+      required: true
+  - type: dropdown
+    id: route
+    attributes:
+      label: "请求路径 · Request route"
+      options:
+        - "本机 · Local"
+        - "局域网 · LAN"
+        - "跨设备直连 · P2P"
+        - "跨设备中继 · Relay"
+        - "其他或不确定 · Other or unknown"
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: "复现步骤 · Steps to reproduce"
+      description: "请用虚构内容，并注明接口路径或界面入口。Use sample data and include the endpoint or UI action."
+      placeholder: |
+        1.
+        2.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: "预期与实际结果 · Expected and actual behavior"
+      description: "如有错误，请附 HTTP 状态码或已脱敏的摘要。Include a status code or sanitized error if available."
+    validations:
+      required: true

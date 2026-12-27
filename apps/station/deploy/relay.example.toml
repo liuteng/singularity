@@ -1,0 +1,12 @@
+http_bind_addr = "127.0.0.1:3340"
+enable_metrics = false
+enable_quic_addr_discovery = true
+relay_urls = ["https://relay.example.org/"]
+access.http.url = "http://127.0.0.1:9983/relay-auth"
+[tls]
+hostname = ["relay.example.org"]
+https_bind_addr = "127.0.0.1:984"
+quic_bind_addr = "0.0.0.0:7842"
+cert_mode = "Manual"
+manual_cert_path = "/run/credentials/iroh-relay.service/fullchain.pem"
+manual_key_path = "/run/credentials/iroh-relay.service/privkey.pem"
